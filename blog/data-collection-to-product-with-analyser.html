@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From data collection to draft product with the zsazsa analyser · zsazsa CTI</title>
+  <meta name="description" content="The zsazsa analyser reads the events you collected in MISP, judges them against your focus points and PIRs, and drafts the daily threat briefing, flash intel alerts and vulnerability advisories for you to review. This post follows an event from collection to draft and shows how you review, correct and set up the analyser.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="brand">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+        zsazsa <span class="sub">CTI</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+      <ul class="nav-links" id="navlinks">
+        <li><a href="../features.html">Features</a></li>
+        <li><a href="../documentation.html">Documentation</a></li>
+        <li><a href="../download.html">Download</a></li>
+        <li><a href="../news.html" class="active">News</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+        <li><a href="https://github.com/zsazsa-project/zsazsa" class="gh" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <div class="kicker">Blog</div>
+      <h1>From data collection to draft product with the zsazsa analyser</h1>
+      <p>27 November 2026 · Koen Van Impe</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <article class="prose blog-post">
+<h1>From data collection to draft product with the zsazsa analyser</h1>
+<h2>Introduction</h2>
+<p><strong>zsazsa</strong> is a plugin for <strong>MISP</strong> for day-to-day CTI work. In earlier posts we made a <a href="https://www.misp-project.org/2026/06/08/zsazsa-create-a-daily-threat-briefing.html/">daily threat briefing</a> and a <a href="https://www.misp-project.org/2026/06/17/zsazsa-turning-cve-into-vulnerability-advisory-with-flowintel.html/">vulnerability advisory</a> by hand. That works, but every day starts the same way. You read the new articles, decide which ones matter, write a summary and start a draft.</p>
+<p>The <strong>analyser</strong> does that part for you. It reads what you collected, picks out what concerns you and drafts the daily threat briefing, the flash intel alerts and the vulnerability advisories. You review the drafts and decide what goes out. The source events, the AI summaries and the products all stay in MISP.</p>
+<p>The analyser has changed a lot since zsazsa 1.0.9. In this post we follow an event from collection to draft, and look at what you do with the result.</p>
+<h2>What you get as an analyst</h2>
+<p>You start with a short list of drafts instead of a long queue of articles.</p>
+<ul>
+<li>The <strong>daily threat briefing</strong> is one draft a day.</li>
+<li>A <strong>flash intel alert</strong> is a short warning about one event that needs attention within the day.</li>
+<li>A <strong>vulnerability advisory</strong> describes a CVE for the teams that have to patch.</li>
+</ul>
+<p>An event can lead to more than one product. An exploited CVE in a product you use can get an advisory for the teams that patch, an alert for the teams that monitor and a story in the briefing.</p>
+<p>Every draft says why it was created. The lists of alerts and advisories show the requirement, focus point or CVE that matched under the title. For the events it turned down, the analyser logs the reason, so you can check its decisions afterwards.</p>
+<p><img alt="The Products to review card on the dashboard" src="../assets/img/blog/analyser-1.png" />
+<em>Screenshot: the Products to review card on the dashboard, with the drafts per product.</em></p>
+<h2>How it works, from collection to draft</h2>
+<p><img alt="How each product is made" src="../assets/img/blog/analyser-intro.png" /></p>
+<h3>When it runs</h3>
+<p>You can start the analyser from the dashboard, with <strong>Start analyser</strong> . But more often you'll use the <strong>scheduled analyser</strong>, <code>run_analyser.py</code>, which does the same every hour from cron. The briefing follows once a day, by default from 21:00 UTC.</p>
+<p><img alt="The Start analyser button on the dashboard" src="../assets/img/blog/analyser-2.png" />
+<em>Screenshot: Start analyser with its three options and "Read again the last (hours)".</em></p>
+<h3>Step 1: reading the events</h3>
+<p>The analyser reads three kinds of sources, and you can enable them under <strong>Settings &gt; Analyser</strong>.</p>
+<ul>
+<li>The events from the <strong>MISP scraper</strong>, by default at most seven days old. This includes the articles that came in through a newsletter.</li>
+<li>The <strong>manual entries</strong> that have a report.</li>
+<li>The events with a report on your <strong>other MISP servers</strong>. This is disabled for each MISP server until you enable "Analyse its events" under Collection sources.</li>
+</ul>
+<p>Be careful with that last one. The text of those events goes to the AI features whatever their TLP.</p>
+<h3>Step 2: the AI summary</h3>
+<p>An event whose article could not be fetched, or whose report is empty, is rejected. Every other event gets an AI summary if it has none. zsazsa also uses the summary to tag the event with sectors, countries, techniques and threat actors.</p>
+<h3>Step 3: the verdict</h3>
+<p>One AI call reads the article, its title and its summary against your focus points and your active PIRs and GIRs. It answers two questions. Is this <strong>worth an alert</strong>? Is it <strong>worth a story in the briefing</strong>?</p>
+<p>It also scores the article on the <code>cti-evaluation</code> taxonomy and reads its publication date. By default an alert needs an article of at most three days old, and a story one of at most a week.</p>
+<p>The priority of a PIR counts as well. A "Must have" or "Should have" PIR can give an alert. A "Could have" PIR gives a story but no alert, and a "Won't have" PIR is ignored.</p>
+<h3>Step 4: has this been told before?</h3>
+<p>Before it writes anything, the analyser compares the event with the products of the last 30 days, also the rejected ones. A new alert is compared with earlier alerts, and a new story with the stories of the earlier briefings. Only products that share a CVE, a threat actor or much of the title are compared, by the AI. The same story is left out. A story that adds new facts is still drafted, as an update that names the earlier product, unless that product was rejected. An event you pushed is never left out. Its draft only names the earlier product.</p>
+<h3>Step 5: the drafts</h3>
+<p><strong>Flash intel alerts</strong> are written with the same prompt as the Build with AI button. An event gets at most one alert. The alert names every PIR and GIR behind it and is meant for their stakeholders. An alert from focus points alone is for everyone who can receive it.</p>
+<p><strong>The daily briefing</strong> prioritises the stories. Events you pushed are first, then the events worth an alert, then the rest by PIR priority and score. The 15 are kept. The others go under <strong>Also seen</strong> on the draft, you can still add them before publishing the draft.</p>
+<p><strong>Vulnerability advisories</strong> do not use the verdict. The analyser looks for CVEs in the vulnerability attributes of the event, or else in its title, and gets the details from the vulnerability database. A CVE gets an advisory if it concerns you. That means its product is in your asset database, or its vendor or product is in your vendor or technology focus points, or in the scope of an active PIR or GIR. A new CVE record often names no product yet. The analyser then looks for those names in the title and summary of the event. If it finds none, it still drafts the advisory and marks it "Not checked" under Our exposure. Without an asset database, vendor or technology focus points or the scope of a PIR or GIR, every CVE gets an advisory. A CVE that an advisory of the last 90 days already covers, whatever its state, gets no new one. The exception is a CVE that has since gone on the CISA KEV list, or whose CVSS score rose by 1.0 or more. It gets an update that names the earlier advisory, unless that advisory was rejected.</p>
+<p>The analyser never drafts a product below its TLP. A briefing starts at TLP:CLEAR and an alert or advisory at TLP:AMBER, and both go up to the strictest TLP of their source events.</p>
+<h3>Step 6: closing the events</h3>
+<p>Apart from the empty events of step 2, an event is only rejected when it's not used in a product. The reasons are added as a MISP report, so you can read them in MISP too. An event that you flagged for follow-up is never rejected.</p>
+<h2>How you follow up</h2>
+<h3>Review and publish</h3>
+<p>The <strong>Products to review</strong> on the dashboard counts the drafts and the products waiting for a review, with a link to each list.</p>
+<ol>
+<li>Read the reason under the title, and open the draft.</li>
+<li>For alerts and advisories, use <strong>QA check against source</strong>. It compares the draft with its source events and lists the claims you should check.</li>
+<li>Check the audience and the TLP. The analyser fills in an audience, but "everyone who can receive it" may be too wide.</li>
+<li>Use <strong>Submit for review</strong> so a colleague looks at it first.</li>
+<li>Check the recipients on the product page. It shows who will receive the product, and why the others will not.</li>
+<li>Publish or reject.</li>
+</ol>
+<p>Publishing sends the product to the stakeholders over their notification channels. In a next post we look at the <strong>new Microsoft Teams channel</strong>.</p>
+<p><img alt="A flash intel alert draft" src="../assets/img/blog/analyser-3.png" />
+<em>Screenshot: a flash intel alert draft with the reason from the analyser and the QA check.</em></p>
+<h3>Correct the analyser</h3>
+<p>You will not agree with every decision, and most corrections take one click.</p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A draft you do not want</td>
+<td><strong>Reject</strong> it, with a reason if you like. Do not delete it. A deleted product's events are read again by the next run, so the draft can come back</td>
+</tr>
+<tr>
+<td>A story in a briefing you do not want</td>
+<td>Delete it from the briefing. Saving the briefing rejects its event, so it does not return tomorrow</td>
+</tr>
+<tr>
+<td>A good story that was not added to the briefing</td>
+<td>Add it under <strong>Also seen</strong></td>
+</tr>
+<tr>
+<td>An event the analyser declined, and you disagree</td>
+<td><strong>Push</strong> it in the Pipeline activity, for a story or for an alert and a story. The next run makes the product</td>
+</tr>
+<tr>
+<td>An event you want to look at yourself</td>
+<td><strong>Review by hand</strong> in the Pipeline activity. It opens Data collection, flagged for follow-up, and stays open</td>
+</tr>
+<tr>
+<td>You changed a focus point, a requirement or a prompt</td>
+<td>Use <strong>Read again the last (hours)</strong> under Start analyser. Events already judged under the current settings cost no model call</td>
+</tr>
+</tbody>
+</table>
+<h3>See what it did</h3>
+<p>The <strong>Pipeline</strong> page answers most questions.</p>
+<ul>
+<li><strong>Overview</strong> lists what needs a look, such as a source that does not answer or a run that failed, and charts the last two weeks.</li>
+<li><strong>Analyser runs</strong> is the history. Open a run to see the decision and the reason for each event.</li>
+<li><strong>Activity</strong> shows what became of each event. Filter on outcome, period or feed.</li>
+</ul>
+<p>The next day, start with the declined events. If you often push the same kind of event, a focus point is missing. If you often reject the same kind of draft, a focus point is too wide or a feed is too noisy.</p>
+<p><img alt="The activity on the Pipeline page" src="../assets/img/blog/analyser-4.png" />
+<em>Screenshot: the Pipeline activity with a declined event and its Push and Review by hand buttons.</em></p>
+<p><img alt="The decisions of a run" src="../assets/img/blog/analyser-5.png" />
+<em>Screenshot: an analyser run opened on the Pipeline page, with the decision per event.</em></p>
+<h2>Setting it up</h2>
+<p>Everything depends on your focus points and requirements. Enter your focus points under <strong>Settings &gt; Products</strong>, and be specific. Focus points such as "IT" and "Energy" are too vague for a model to judge against. The analyser uses the requirements with the status Active, so also check your PIRs and GIRs and their priority.</p>
+<p>zsazsa works with <strong>OpenAI</strong> or a <strong>local model</strong>, for example with Ollama. On the <strong>AI</strong> tab you choose the provider, model and temperature per feature.</p>
+<p><strong>Settings &gt; Analyser</strong> has everything else. By default the scheduled analyser only makes flash intel alerts. You can switch on the advisories and the briefing, and choose the hour of the briefing.</p>
+<p><img alt="The Analyser tab under Settings" src="../assets/img/blog/analyser-6.png" />
+<em>Screenshot: the Analyser tab, with the flash intel alerts card.</em></p>
+<p>The asset database is optional. For now it is a CSV file with the supplier, product and version of each asset, which you set under <strong>Settings &gt; Connections</strong>.</p>
+<p>In a standard installation, add the analyser to the crontab of the web user. In Docker it runs in its own container, and the setup script asks if you want this.</p>
+<h2>Where to start</h2>
+<p>Start with the default, the flash intel alerts, and spend a week on your focus points. Read the declined events in the Pipeline activity and adjust. When you trust those drafts, switch on the briefing, and then the advisories.</p>
+        <p class="blog-back"><a href="../news.html">← Back to all posts</a></p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <span class="foot-brand">
+            <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+            zsazsa
+          </span>
+          <p class="foot-about">An open-source CTI program management and production platform built around MISP.</p>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="../features.html">Features</a>
+          <a href="../documentation.html">Documentation</a>
+          <a href="../download.html">Download</a>
+          <a href="../news.html">News</a>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <a href="https://github.com/zsazsa-project/zsazsa" target="_blank" rel="noopener">GitHub repository</a>
+          <a href="https://www.misp-project.org/" target="_blank" rel="noopener">MISP project</a>
+          <a href="../contact.html">Contact</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year"></span> zsazsa project · Open source</span>
+        <span>Built on <a href="https://www.misp-project.org/" target="_blank" rel="noopener" style="display:inline;">MISP</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
