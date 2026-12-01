@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Five tools, all free: see zsazsa live in a Feedly CTI Session · zsazsa CTI</title>
+  <meta name="description" content="On Wednesday 2 December, five CTI practitioners each get ten minutes to demo a free tool they built. zsazsa is one of them.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="brand">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+        zsazsa <span class="sub">CTI</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+      <ul class="nav-links" id="navlinks">
+        <li><a href="../features.html">Features</a></li>
+        <li><a href="../documentation.html">Documentation</a></li>
+        <li><a href="../download.html">Download</a></li>
+        <li><a href="../news.html" class="active">News</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+        <li><a href="https://github.com/zsazsa-project/zsazsa" class="gh" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <div class="kicker">Blog</div>
+      <h1>Five tools, all free: see zsazsa live in a Feedly CTI Session</h1>
+      <p>1 December 2026 · Koen Van Impe</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <article class="prose blog-post">
+<h2>Introduction</h2>
+<p>More and more CTI analysts end up building the tools they wished they had, and quite a few of those tools are free or open source. Feedly has brought five of them together for its next CTI Session, <a href="https://feedly.com/cti-sessions/five-tools-all-free-live-demos-by-the-cti-pros-who-created-them">Five tools, all free: Live demos by the CTI pros who created them</a>. Each creator gets ten minutes to show what their tool does, where it fits in a CTI workflow and how to get started. zsazsa is one of the five, and I'll be presenting it.</p>
+<h2>When and where</h2>
+<ul>
+<li><strong>Wednesday 2 December 2026</strong>, 17:00 GMT (18:00 CET, 12:00 EST, 09:00 PST)</li>
+<li><strong>One hour</strong>, live on Zoom</li>
+<li><strong>Free</strong>, and you don't need a Feedly account</li>
+<li><strong>One CPE credit</strong> if you stay for at least 50 of the 60 minutes. The recording doesn't count towards CPE.</li>
+</ul>
+<p>You register on the <a href="https://feedly.com/cti-sessions/five-tools-all-free-live-demos-by-the-cti-pros-who-created-them">session page</a>. If you can't make it, register anyway and Feedly will send you the recording afterwards.</p>
+<h2>The five tools</h2>
+<p>The line-up covers quite different parts of the CTI workflow, which is what makes the session interesting.</p>
+<ul>
+<li><strong>OpenSourceMalware</strong>, by Jenn Gile, uses free, human-verified intelligence on recent supply chain attacks to hunt for malware on GitHub.</li>
+<li><strong>Cyproxy</strong>, by Chris Kirby, is an MCP gateway that connects an AI agent to your security stack through a single link, with hunting and triage skills built in.</li>
+<li><strong>YOINK!</strong>, by Jeroen de Baare, is one HTML file that pulls IOCs out of raw text and exports them to CSV, JSON or STIX 2.1. It works without an internet connection.</li>
+<li><strong>zsazsa</strong>, by me, manages your stakeholders, intelligence requirements, analysis and reporting in one place, built around MISP.</li>
+<li><strong>The track-cyberattack Claude Skill</strong>, by Josh Darby MacLellan, takes the name of an attack or a campaign, or a report about it, and returns a summary, TTPs, attribution, victimology, a timeline and a STIX bundle.</li>
+</ul>
+<h2>After the session</h2>
+<p>zsazsa is open source and runs on top of your existing MISP instance, with Docker or a standard installation. The <a href="../documentation.html">documentation</a> walks you through the install and the setup wizard, and the code is on <a href="https://github.com/zsazsa-project/zsazsa">GitHub</a>. If you try it and something doesn't work, or you have an idea for it, open an issue. That feedback is what shapes the next release.</p>
+<p>Hope to see you on Wednesday.</p>
+        <p class="blog-back"><a href="../news.html">← Back to all posts</a></p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <span class="foot-brand">
+            <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+            zsazsa
+          </span>
+          <p class="foot-about">An open-source CTI program management and production platform built around MISP.</p>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="../features.html">Features</a>
+          <a href="../documentation.html">Documentation</a>
+          <a href="../download.html">Download</a>
+          <a href="../news.html">News</a>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <a href="https://github.com/zsazsa-project/zsazsa" target="_blank" rel="noopener">GitHub repository</a>
+          <a href="https://www.misp-project.org/" target="_blank" rel="noopener">MISP project</a>
+          <a href="../contact.html">Contact</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year"></span> zsazsa project · Open source</span>
+        <span>Built on <a href="https://www.misp-project.org/" target="_blank" rel="noopener" style="display:inline;">MISP</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
